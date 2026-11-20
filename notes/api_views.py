@@ -1,18 +1,18 @@
 from django.shortcuts import get_object_or_404
-from rest_framework import generics, status, filters
+from rest_framework import generics, status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
-from django.db.models import Count, F
+from django.db.models import Count
 from rest_framework.views import APIView
 from .models import Notes, LikedNotes, FavoriteNotes, Comments
-from .serializers import NotesPublicSerializer, NotesPrivateSerializer, FavoriteNotesSerializer, LikedNotesSerializer, CommentSerializer
+from .serializers import NotesPublicSerializer, NotesPrivateSerializer, FavoriteNotesSerializer, CommentSerializer
 
 
 class PublicNotesList(generics.ListCreateAPIView):
     serializer_class = NotesPublicSerializer
 
     def get_queryset(self):
-        return Notes.objects.filter(is_private=False).select_related('user').annotate(likes_notes=Count('liked_notes'))
+        return Notes.objects.filter(is_private=False).select_related('user').annotate(total_likes=Count('liked_notes'))
 
     def perform_create(self, serializer):
         serializer.save(user=self.request.user, is_private=False)
@@ -41,28 +41,23 @@ class HomeNotesDetail(generics.RetrieveUpdateDestroyAPIView):
     def get_queryset(self):
         return Notes.objects.filter(user=self.request.user, is_private=True)
 
-    def perform_create(self, serializer):
-        serializer.save(user=self.request.user, is_private=True)
-
 class LikedNotesList(APIView):
     permission_classes = [IsAuthenticated]
 
     def post(self, request, *args, **kwargs):
         note_id = kwargs.get('pk')
-        note = get_object_or_404(Notes, pk=note_id)
-        like, cr = FavoriteNotes.objects.get_or_create(user=request.user, note=note)
+        note = get_object_or_404(Notes, pk=note_id, is_private=False)
+        like, cr = LikedNotes.objects.get_or_create(user=request.user, note=note)
         if cr:
-            Notes.objects.filter(pk=note.pk).update(count_like=F('count_like') + 1)
             return Response({'status': 'liked'}, status=status.HTTP_201_CREATED)
         return Response({'status': 'already liked'}, status=status.HTTP_204_NO_CONTENT)
 
     def delete(self, request, *args, **kwargs):
         note_id = kwargs.get('pk')
-        note = get_object_or_404(Notes, pk=note_id)
-        like = FavoriteNotes.objects.filter(user=request.user, note=note).first()
+        note = get_object_or_404(Notes, pk=note_id, is_private=False)
+        like = LikedNotes.objects.filter(user=request.user, note=note).first()
         if like:
             like.delete()
-            Notes.objects.filter(pk=note.pk).update(count_like=F('count_like') - 1)
             return Response(status=status.HTTP_204_NO_CONTENT)
         return Response({'status': 'not liked'}, status=status.HTTP_400_BAD_REQUEST)
 

@@ -3,15 +3,12 @@ from notes.models import Notes, Tags, FavoriteNotes, LikedNotes, Comments
 
 class NotesPublicSerializer(serializers.ModelSerializer):
     user_name = serializers.CharField(source='user.username', read_only=True)
-    likes_count = serializers.IntegerField(read_only=True)
+    total_likes = serializers.IntegerField(read_only=True)
     class Meta:
         model = Notes
-        fields = ['id', 'user', 'user_name', 'note', 'created_at', 'likes_count']
-        read_only_fields = ['id', 'user', 'user_name', 'created_at']
+        fields = ['id', 'user', 'user_name', 'note', 'created_at', 'total_likes']
+        read_only_fields = ['id', 'user', 'user_name', 'created_at', 'total_likes']
         ordering = ['created_at',]
-
-    def get_likes_count(self, obj):
-        return getattr(obj, 'liked_notes', 0)
 
 class NotesPrivateSerializer(serializers.ModelSerializer):
     user_name = serializers.CharField(source='user.username', read_only=True)
