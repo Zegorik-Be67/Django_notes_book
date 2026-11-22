@@ -1,15 +1,14 @@
-version: '3'
-
 services:
   web:
     build: .
-    command: sh -c "until pg_isready -h db -p 5432; do echo 'Waiting for database...'; sleep 2; done; echo 'Database available'; python manage.py runserver 0.0.0.0:8000"
+    command: python manage.py runserver 0.0.0.0:8000
     volumes:
       - .:/app
     ports:
       - "8000:8000"
     depends_on:
-      - db
+      db:
+        condition: service_healthy
     environment:
       - DB_HOST=db
       - DB_NAME=mydrf_dev
@@ -26,6 +25,11 @@ services:
       - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U myuser -d mydrf_dev" ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
 
 volumes:
   pgdata:
