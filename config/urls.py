@@ -28,6 +28,8 @@ urlpatterns = [
     path('drf-notes/', include('notes.urls_api', namespace='notes_api')),
     path('notes/', include('notes.urls', namespace='notes')),
 
+    path('api-auth/', include('rest_framework.urls', namespace='log_in')),
+
     path('login/', auth_views.LoginView.as_view(template_name='register/login.html', authentication_form=LoginForm), name='login'),
     path('logout/', auth_views.LogoutView.as_view(), name='logout'),
 ]

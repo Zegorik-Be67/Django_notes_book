@@ -1,5 +1,5 @@
 from django.shortcuts import get_object_or_404
-from rest_framework import generics, status
+from rest_framework import generics, status, filters
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from django.db.models import Count
@@ -27,9 +27,11 @@ class NoteDetail(generics.RetrieveUpdateDestroyAPIView):
 class HomeNotesList(generics.ListCreateAPIView):
     serializer_class = NotesPrivateSerializer
     permission_classes = [IsAuthenticated]
+    filter_backends = [filters.SearchFilter]
+    search_fields = ['note', 'tags__name']
 
     def get_queryset(self):
-        return Notes.objects.filter(user=self.request.user , is_private=True)
+        return Notes.objects.filter(user=self.request.user, is_private=True)
 
     def perform_create(self, serializer):
         serializer.save(user=self.request.user, is_private=True)
