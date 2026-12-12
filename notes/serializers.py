@@ -23,6 +23,12 @@ class NotesPrivateSerializer(serializers.ModelSerializer):
         fields = ['id', 'user', 'user_name', 'note', 'tags', 'created_at']
         read_only_fields = ['id', 'user', 'user_name', 'created_at']
 
+class TagsSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Tags
+        fields = ['id', 'name', 'owner']
+        read_only_fields = ['id', 'owner']
+
 class FavoriteNotesSerializer(serializers.ModelSerializer):
     class Meta:
         model = FavoriteNotes

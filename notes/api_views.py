@@ -4,8 +4,8 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from django.db.models import Count
 from rest_framework.views import APIView
-from .models import Notes, LikedNotes, FavoriteNotes, Comments
-from .serializers import NotesPublicSerializer, NotesPrivateSerializer, FavoriteNotesSerializer, CommentSerializer
+from .models import Notes, LikedNotes, FavoriteNotes, Comments, Tags
+from .serializers import NotesPublicSerializer, NotesPrivateSerializer, TagsSerializer, FavoriteNotesSerializer, CommentSerializer
 
 
 class PublicNotesList(generics.ListCreateAPIView):
@@ -42,6 +42,23 @@ class HomeNotesDetail(generics.RetrieveUpdateDestroyAPIView):
 
     def get_queryset(self):
         return Notes.objects.filter(user=self.request.user, is_private=True)
+
+class TagsList(generics.ListCreateAPIView):
+    serializer_class = TagsSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        return Tags.objects.filter(owner=self.request.user)
+
+    def perform_create(self, serializer):
+        serializer.save(owner=self.request.user)
+
+class TagsDetail(generics.RetrieveDestroyAPIView):
+    serializer_class = TagsSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        return Tags.objects.filter(owner=self.request.user)
 
 class LikedNotesList(APIView):
     permission_classes = [IsAuthenticated]

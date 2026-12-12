@@ -13,4 +13,6 @@ urlpatterns = [
     path('home/<int:pk>/', api_views.NoteDetail.as_view(), name='note-detail'),
     path('home/favorites/', api_views.FavoriteNotesList.as_view(), name='favorites-list'),
     path('home/favorites/<int:pk>/delete', api_views.FavoriteNotesDetail.as_view(), name='favorites-detail'),
+    path('home/tags/add/', api_views.TagsList.as_view(), name='tags-list'),
+    path('home/tags/<int:pk>/delete', api_views.TagsDetail.as_view(), name='tag-detail'),
 ]
